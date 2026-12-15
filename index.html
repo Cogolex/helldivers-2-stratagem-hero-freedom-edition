@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stratagem Hero: Freedom Edition</title>
+    <meta
+      name="description"
+      content="Tactical stratagem input arcade trainer featuring Classic, Adventure Infiltration & Extraction, Custom Architect, and Infinicode modes."
+    />
+    <meta property="og:title" content="Stratagem Hero: Freedom Edition" />
+    <meta
+      property="og:description"
+      content="Tactical stratagem input arcade trainer featuring Classic, Adventure Infiltration & Extraction, Custom Architect, and Infinicode modes."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/screens.css" />
+    <link rel="stylesheet" href="css/gameplay.css" />
+    <link rel="stylesheet" href="css/adventure.css" />
+  </head>
+  <body data-state="title">
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+    <svg id="svg-store" aria-hidden="true">
+      <symbol id="arr-0" viewBox="0 0 24 24"><path d="M12 4l-8 8h6v8h4v-8h6z" /></symbol>
+      <symbol id="arr-1" viewBox="0 0 24 24"><path d="M12 20l8-8h-6v-8h-4v8h-6z" /></symbol>
+      <symbol id="arr-2" viewBox="0 0 24 24"><path d="M4 12l8 8v-6h8v-4h-8v-6z" /></symbol>
+      <symbol id="arr-3" viewBox="0 0 24 24"><path d="M20 12l-8-8v6h-8v4h8v6z" /></symbol>
+    </svg>
+
+    <main class="cabinet">
+      <div class="header-sticker">Stratagem Hero</div>
+      <div class="screen-container">
+        <canvas id="rain-canvas" aria-hidden="true"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+
+        <!-- MAIN TITLE MENU -->
+        <section id="scr-menu" class="screen-layer menu-layout active" aria-label="Main Menu">
+          <div class="hero-brand-lockup">
+            <svg class="hero-crest" viewBox="0 0 100 100" aria-hidden="true">
+              <polygon points="50,6 92,28 84,74 50,94 16,74 8,28" fill="rgba(255,232,0,0.08)" stroke="#FFE800" stroke-width="3" />
+              <path d="M22 38 L50 20 L78 38 L66 44 L50 32 L34 44 Z" fill="#FFE800" />
+              <circle cx="50" cy="54" r="14" fill="none" stroke="#FFE800" stroke-width="3" />
+              <path d="M42 52 H46 M54 52 H58 M45 62 L50 58 L55 62" stroke="#FFE800" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M32 72 L50 82 L68 72" fill="none" stroke="#00EAFF" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <h1 class="hero-title-main">Stratagem Hero</h1>
+            <div class="hero-subtitle">Freedom Edition · Icons by nvigneux · Tactical Input Trainer</div>
+          </div>
+
+          <div class="menu-main-grid">
+            <div class="menu-actions-col">
+              <button type="button" class="btn btn-primary" data-start="true" onclick="Game.initClassic()">
+                <span>PLAY CLASSIC</span>
+                <span class="btn-subhint">ARCADE ROUNDS</span>
+              </button>
+              <button type="button" class="btn btn-blue" onclick="Game.initAdventure()">
+                <span>ADVENTURE MODE</span>
+                <span class="btn-subhint">INFILTRATE &amp; EXTRACT</span>
+              </button>
+              <button type="button" class="btn btn-green" onclick="UI.toCustom()">
+                <span>CUSTOM MODE</span>
+                <span class="btn-subhint">LOADOUT ARCHITECT</span>
+              </button>
+              <button type="button" id="btn-infinicode" class="btn btn-violet" onclick="Game.initInfinicode()" style="display: none;">
+                <span>INFINICODE MODE</span>
+                <span class="btn-subhint">ENDLESS STREAM</span>
+              </button>
+              <button type="button" class="btn btn-steel" onclick="Settings.open('menu')">
+                <span>SETTINGS</span>
+                <span class="btn-subhint">AUDIO &amp; KEYBINDS</span>
+              </button>
+            </div>
+
+            <aside id="menu-records" class="menu-side-panel" aria-label="Service Records"></aside>
+          </div>
+
+          <div class="menu-footer-hint">WASD / Arrows Input · Space Suppress · Esc Pause · Enter Start</div>
+          <div class="menu-disclaimer">FAN-MADE TRIBUTE · NOT AFFILIATED WITH ARROWHEAD GAME STUDIOS NOR SONY INTERACTIVE ENTERTAINMENT</div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="scr-settings" class="screen-layer" aria-label="Settings">
+          <div class="settings-shell">
+            <div class="settings-header">
+              <h2>Terminal Settings</h2>
+              <button type="button" class="btn btn-small btn-steel" onclick="Settings.close()">BACK</button>
+            </div>
+
+            <div class="settings-grid">
+              <!-- AUDIO MIXER -->
+              <div class="settings-card">
+                <div class="settings-card-title">Audio Mixer Console</div>
+
+                <div class="fader-row">
+                  <div class="fader-top">
+                    <div class="fader-label-group">
+                      <label for="vol-master">MASTER VOLUME</label>
+                      <button type="button" class="fader-mute-btn" onclick="Settings.toggleMuteChannel('master')">MUTE</button>
+                    </div>
+                    <span id="val-master" class="fader-pct tabular-nums">45%</span>
+                  </div>
+                  <div class="fader-track-wrap">
+                    <div class="fader-ticks"></div>
+                    <div id="fill-master" class="fader-fill"></div>
+                    <input id="vol-master" class="fader-range" type="range" min="0" max="100" value="45" oninput="Settings.handleSliderInput('master', this.value)" />
+                  </div>
+                </div>
+
+                <div class="fader-row">
+                  <div class="fader-top">
+                    <div class="fader-label-group">
+                      <label for="vol-music">MUSIC (BGM)</label>
+                      <button type="button" class="fader-mute-btn" onclick="Settings.toggleMuteChannel('music')">MUTE</button>
+                    </div>
+                    <span id="val-music" class="fader-pct tabular-nums">65%</span>
+                  </div>
+                  <div class="fader-track-wrap">
+                    <div class="fader-ticks"></div>
+                    <div id="fill-music" class="fader-fill"></div>
+                    <input id="vol-music" class="fader-range" type="range" min="0" max="100" value="65" oninput="Settings.handleSliderInput('music', this.value)" />
+                  </div>
+                </div>
+
+                <div class="fader-row">
+                  <div class="fader-top">
+                    <div class="fader-label-group">
+                      <label for="vol-sfx">GAMEPLAY SFX</label>
+                      <button type="button" class="fader-mute-btn" onclick="Settings.toggleMuteChannel('sfx')">MUTE</button>
+                    </div>
+                    <span id="val-sfx" class="fader-pct tabular-nums">80%</span>
+                  </div>
+                  <div class="fader-track-wrap">
+                    <div class="fader-ticks"></div>
+                    <div id="fill-sfx" class="fader-fill"></div>
+                    <input id="vol-sfx" class="fader-range" type="range" min="0" max="100" value="80" oninput="Settings.handleSliderInput('sfx', this.value)" />
+                  </div>
+                </div>
+
+                <div class="fader-row">
+                  <div class="fader-top">
+                    <div class="fader-label-group">
+                      <label for="vol-ui">UI &amp; SLIDER CUES</label>
+                      <button type="button" class="fader-mute-btn" onclick="Settings.toggleMuteChannel('ui')">MUTE</button>
+                    </div>
+                    <span id="val-ui" class="fader-pct tabular-nums">75%</span>
+                  </div>
+                  <div class="fader-track-wrap">
+                    <div class="fader-ticks"></div>
+                    <div id="fill-ui" class="fader-fill"></div>
+                    <input id="vol-ui" class="fader-range" type="range" min="0" max="100" value="75" oninput="Settings.handleSliderInput('ui', this.value)" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- KEYBINDINGS -->
+              <div class="settings-card">
+                <div class="settings-card-title">Tactical Keybindings</div>
+                <div class="keybind-list">
+                  <div class="keybind-row">
+                    <span class="keybind-label">STRATAGEM UP</span>
+                    <button type="button" id="bind-up" class="keybind-btn" onclick="Settings.startListening('up')">W</button>
+                  </div>
+                  <div class="keybind-row">
+                    <span class="keybind-label">STRATAGEM DOWN</span>
+                    <button type="button" id="bind-down" class="keybind-btn" onclick="Settings.startListening('down')">S</button>
+                  </div>
+                  <div class="keybind-row">
+                    <span class="keybind-label">STRATAGEM LEFT</span>
+                    <button type="button" id="bind-left" class="keybind-btn" onclick="Settings.startListening('left')">A</button>
+                  </div>
+                  <div class="keybind-row">
+                    <span class="keybind-label">STRATAGEM RIGHT</span>
+                    <button type="button" id="bind-right" class="keybind-btn" onclick="Settings.startListening('right')">D</button>
+                  </div>
+                  <div class="keybind-row">
+                    <span class="keybind-label">STEALTH SUPPRESS</span>
+                    <button type="button" id="bind-suppress" class="keybind-btn" onclick="Settings.startListening('suppress')">SPACE</button>
+                  </div>
+                  <div class="keybind-row">
+                    <span class="keybind-label">PAUSE TERMINAL</span>
+                    <button type="button" id="bind-pause" class="keybind-btn" onclick="Settings.startListening('pause')">ESC</button>
+                  </div>
+                </div>
+                <label class="settings-checkbox-row" for="opt-allow-arrows">
+                  <span>Also allow Arrow Keys for inputs</span>
+                  <input id="opt-allow-arrows" type="checkbox" checked onchange="Settings.toggleAllowArrows(this.checked)" />
+                </label>
+              </div>
+            </div>
+
+            <div class="settings-footer-bar">
+              <button type="button" class="btn btn-small btn-red" onclick="UI.openWipeModal()">DELETE ALL PROGRESS</button>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn btn-small btn-blue" onclick="Settings.resetKeybinds()">RESET KEYBINDS</button>
+                <button type="button" class="btn btn-small" onclick="Settings.close()">DONE</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- CUSTOM ARCHITECT -->
+        <section id="scr-custom" class="screen-layer" aria-label="Custom Architect">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap;">
+            <div>
+              <h2 style="margin: 0; border: none; padding: 0;">Custom Architect</h2>
+              <div id="custom-status-msg" class="custom-status-msg"></div>
+            </div>
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-small" onclick="Custom.save()">SAVE .TXT</button>
+              <button type="button" class="btn btn-small" onclick="document.getElementById('load-input').click()">LOAD .TXT</button>
+              <button type="button" class="btn btn-small btn-red" onclick="UI.show('menu')">EXIT</button>
+              <button type="button" class="btn btn-small btn-primary" onclick="Game.initCustom()">PLAY CUSTOM</button>
+              <input type="file" id="load-input" style="display: none" onchange="Custom.load(this)" />
+            </div>
+          </div>
+
+          <div class="editor-layout">
+            <div class="editor-col">
+              <h3>1. Stratagem Library</h3>
+              <div class="form-row">
+                <input type="text" id="lib-search" placeholder="Search Classic Database..." oninput="Custom.filterLibrary(this.value)" />
+              </div>
+              <div class="form-row">
+                <select id="lib-import" aria-label="Import classic stratagem" onchange="Custom.importClassic(this.value)">
+                  <option value="">-- Select Stratagem to Import --</option>
+                </select>
+              </div>
+              <div class="form-row">
+                <input type="text" id="cust-name" placeholder="Name" />
+                <input type="text" id="cust-code" placeholder="WASD Code" style="text-transform: uppercase; max-width: 110px;" />
+              </div>
+              <div class="form-row">
+                <input type="text" id="cust-img" placeholder="URL or 'Hangar/Icon.svg'" />
+                <button type="button" class="btn btn-small" onclick="Custom.addStrat()">CREATE</button>
+              </div>
+              <div class="scroll-area" id="list-library"></div>
+            </div>
+
+            <div class="editor-col">
+              <h3>2. Theme Builder</h3>
+              <div class="form-row">
+                <input type="text" id="theme-name" placeholder="New Theme Name" />
+                <button type="button" class="btn btn-small" onclick="Custom.addTheme()">NEW THEME</button>
+              </div>
+              <div class="scroll-area" id="list-themes"></div>
+            </div>
+
+            <div class="editor-col" style="flex: 0.72;">
+              <h3>3. Global Rules</h3>
+              <div class="scroll-area">
+                <div style="margin-top: 6px;">
+                  <label for="rule-time" style="font-size: 0.78rem; display: block;">Base Time (Seconds)</label>
+                  <input type="number" id="rule-time" value="12" style="width: 100%;" onchange="Custom.updateRules()" />
+                </div>
+                <div style="margin-top: 8px; margin-bottom: 12px;">
+                  <label for="rule-decay" style="font-size: 0.78rem; display: block;">Time Decay per Round</label>
+                  <input type="number" id="rule-decay" value="0.2" step="0.1" style="width: 100%;" onchange="Custom.updateRules()" />
+                </div>
+                <div style="padding: 10px; border: 1px dashed var(--hd-yellow); border-radius: 4px;">
+                  <label for="rule-chaos" style="font-size: 0.78rem; display: block; color: var(--hd-yellow);">Chaos Chance (%)</label>
+                  <input type="range" id="rule-chaos" value="5" min="0" max="100" style="width: 100%;" oninput="document.getElementById('lbl-chaos').innerText = this.value + '%'; Custom.updateRules()" />
+                  <div style="text-align: right; font-size: 0.8rem;" id="lbl-chaos">5%</div>
+                </div>
+
+                <div class="audio-box">
+                  <h4>Combat Audio (BGM)</h4>
+                  <div class="audio-input-group">
+                    <input type="text" id="cust-audio-url" placeholder="Paste MP3/WAV Link" onchange="Custom.handleAudioURL(this.value)" style="flex: 1;" />
+                  </div>
+                  <div class="audio-input-group">
+                    <label class="btn btn-small" style="flex: 1; margin: 0; font-size: 0.7rem;">
+                      UPLOAD FILE
+                      <input type="file" accept="audio/*" style="display: none;" onchange="Custom.handleAudioUpload(this)" />
+                    </label>
+                    <button type="button" class="btn btn-small btn-red" onclick="Custom.data.audioSrc=''; document.getElementById('cust-audio-url').value='';">CLR</button>
+                  </div>
+                  <div class="audio-viz">
+                    <div class="audio-viz-bar"></div><div class="audio-viz-bar"></div>
+                    <div class="audio-viz-bar"></div><div class="audio-viz-bar"></div>
+                    <div class="audio-viz-bar"></div>
+                  </div>
+                </div>
+
+                <h3 style="margin-top: 14px;">Progression</h3>
+                <div style="margin-top: 6px;">
+                  <label for="rule-start" style="font-size: 0.78rem; display: block; color: var(--hd-blue);">Starting Count</label>
+                  <input type="number" id="rule-start" value="3" min="1" style="width: 100%;" onchange="Custom.updateRules()" />
+                </div>
+                <div style="margin-top: 8px;">
+                  <label for="rule-scale" style="font-size: 0.78rem; display: block;">Add +1 Every (Rounds)</label>
+                  <input type="number" id="rule-scale" value="5" min="1" style="width: 100%;" onchange="Custom.updateRules()" />
+                </div>
+                <div style="margin-top: 8px;">
+                  <label for="rule-boss" style="font-size: 0.78rem; display: block; color: var(--hd-red);">Boss Wave Interval (0 = Off)</label>
+                  <input type="number" id="rule-boss" value="10" min="0" style="width: 100%;" onchange="Custom.updateRules()" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAMEPLAY -->
+        <section id="scr-game" class="screen-layer" aria-label="Gameplay">
+          <div class="top-hud">
+            <div class="hud-stat"><label>BATCH / ROUND</label><span id="hud-round">1</span></div>
+            <div class="hud-stat"><label id="hud-mode">OPERATION</label><span id="hud-theme" style="color: var(--hd-blue); font-size: 1.12rem;">GENERAL</span></div>
+            <div class="hud-stat"><label>SCORE</label><span id="hud-score">0</span></div>
+            <button type="button" class="btn btn-small btn-steel hud-pause-btn" aria-label="Pause Game" onclick="Game.pause()">II</button>
+          </div>
+
+          <div id="inf-digi-timer" class="digi-timer">00:00<span class="digi-ms">:00</span></div>
+
+          <div class="game-center">
+            <div class="queue-box" id="queue-box"></div>
+            <div id="mod-warning-msg" class="mod-warning"></div>
+            <div id="reverse-cue-banner" class="reverse-cue-banner">
+              <span class="rev-chevrons">◀◀◀</span>
+              <span>REVERSE INPUT · TYPE RIGHT TO LEFT</span>
+              <span class="rev-chevrons">◀◀◀</span>
+            </div>
+            <h2 id="active-name">REINFORCE</h2>
+            <div class="arrows-viewport" id="arrows-vp">
+              <div class="arrows-track" id="arrows-track"></div>
+            </div>
+          </div>
+
+          <div class="timer-track"><div class="timer-fill" id="timer-bar"></div></div>
+        </section>
+
+        <!-- ROUND / BATCH INTRO -->
+        <section id="scr-round" class="screen-layer" style="align-items: center; justify-content: center; background: rgba(4, 7, 12, 0.94);">
+          <h1 style="font-size: clamp(2.4rem, 5vw, 4.2rem);"><span id="card-title">ROUND </span><span id="card-round">1</span></h1>
+          <h2 id="card-theme" style="color: var(--hd-blue); border: none; margin-top: 10px;">GENERAL</h2>
+        </section>
+
+        <!-- BETWEEN-ROUND / BATCH SUMMARY (REST SCREEN) -->
+        <section id="scr-summary" class="screen-layer" style="align-items: center; justify-content: center;">
+          <div class="summary-panel">
+            <h2 id="summary-title" style="color: var(--hd-yellow); border: none; font-size: 2rem; margin: 0;">ROUND COMPLETE</h2>
+            <div id="summary-subtitle" class="summary-subtitle">DEBRIEF</div>
+            <div id="summary-rows" class="summary-box"></div>
+            <button type="button" class="btn btn-primary" onclick="Game.continueSummary()">CONTINUE</button>
+            <div id="summary-continue-hint" class="blink-anim" style="color: #7d92ab; font-family: 'Share Tech Mono', monospace; font-size: 0.85rem;">PRESS ANY KEY OR CLICK TO CONTINUE</div>
+          </div>
+        </section>
+
+        <!-- PAUSE MENU -->
+        <section id="scr-pause" class="screen-layer" style="align-items: center; justify-content: center;">
+          <div class="pause-panel">
+            <h1 style="font-size: 2.6rem;">PAUSED</h1>
+            <div class="pause-stats-strip">
+              <div class="pause-stat-cell"><span>MODE</span><strong id="pause-mode-val">CLASSIC OPS</strong></div>
+              <div class="pause-stat-cell"><span>ROUND / BATCH</span><strong id="pause-round-val">1</strong></div>
+              <div class="pause-stat-cell"><span>SCORE</span><strong id="pause-score-val">0</strong></div>
+            </div>
+            <div class="pause-actions">
+              <button type="button" class="btn btn-primary" onclick="Game.resume()">RESUME</button>
+              <button type="button" class="btn btn-blue" onclick="Game.retry()">RESTART</button>
+              <button type="button" class="btn btn-steel" onclick="Settings.open('pause')">SETTINGS</button>
+              <button type="button" class="btn btn-red" onclick="UI.show('menu')">QUIT TO MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- GAME OVER / MISSION ACCOMPLISHED -->
+        <section id="scr-over" class="screen-layer" style="align-items: center; justify-content: center;">
+          <div class="gameover-panel">
+            <h1 id="over-title" style="color: var(--hd-red);">MISSION FAILED</h1>
+            <div id="fail-reason" style="color: #9cb0c9; font-family: 'Share Tech Mono', monospace; text-transform: uppercase; letter-spacing: 1px; text-align: center;"></div>
+            <h2 style="border: none; margin: 4px 0;">SCORE: <span id="final-score" class="tabular-nums">0</span></h2>
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;">
+              <button type="button" class="btn btn-primary" onclick="Game.retry()">RETRY</button>
+              <button type="button" class="btn btn-red" onclick="UI.show('menu')">MENU</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ADVENTURE MODE HUD & LOCKOUT OVERLAY -->
+        <div id="adv-layer" class="screen-layer" style="pointer-events: none; z-index: 50; display: none;">
+          <div class="adv-top-progress">
+            <div class="adv-phase-header">
+              <span id="adv-phase-lbl" style="color: var(--hd-blue);">PHASE 1: INFILTRATION</span>
+              <span id="adv-checkpoint-lbl" class="adv-checkpoint-lbl"></span>
+            </div>
+            <div id="adv-progress-track" class="timer-track adv-progress-track">
+              <div id="adv-p2-gates" class="adv-p2-gates" aria-hidden="true">
+                <span class="adv-gate-tick" data-pct="25" data-label="25%" style="left: 25%;"></span>
+                <span class="adv-gate-tick" data-pct="50" data-label="50%" style="left: 50%;"></span>
+                <span class="adv-gate-tick" data-pct="75" data-label="75%" style="left: 75%;"></span>
+              </div>
+              <div id="adv-progress-bar" class="timer-fill" style="background: var(--hd-blue); width: 0%;"></div>
+            </div>
+          </div>
+
+          <div id="adv-events"></div>
+          <div id="adv-stealth-hud"></div>
+
+          <div id="adv-emergency">
+            <div class="lockout-console-card">
+              <h2 class="lockout-title">SYSTEM LOCKOUT</h2>
+              <p id="lockout-instr">MANUAL OVERRIDE REQUIRED</p>
+              <div id="lockout-content"></div>
+              <button type="button" id="btn-upload" class="btn btn-blue" disabled onclick="Adventure.completeEmergency()">UPLOAD PACKET</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- DELETE PROGRESS MODAL -->
+    <div id="modal-warning" role="dialog" aria-modal="true" aria-label="Confirm delete progress">
+      <h2 style="color: var(--hd-red); border: none;">CONFIRM DATA WIPE</h2>
+      <p style="color: #cbd5e1; text-align: center; max-width: 420px; font-family: 'Share Tech Mono', monospace;">
+        PERMANENTLY ERASE ALL SERVICE RECORDS, UNLOCKED MODES, AND CUSTOM KEYBINDINGS?
+      </p>
+      <div style="display: flex; gap: 16px;">
+        <button type="button" class="btn btn-steel" onclick="UI.closeWipeModal()">CANCEL</button>
+        <button type="button" class="btn btn-red" onclick="UI.confirmWipe()">CONFIRM DELETE</button>
+      </div>
+    </div>
+
+    <script defer src="js/config.js"></script>
+    <script defer src="js/logic.js"></script>
+    <script defer src="js/storage.js"></script>
+    <script defer src="js/audio.js"></script>
+    <script defer src="js/background.js"></script>
+    <script defer src="js/custom.js"></script>
+    <script defer src="js/adventure.js"></script>
+    <script defer src="js/infinicode.js"></script>
+    <script defer src="js/settings.js"></script>
+    <script defer src="js/game.js"></script>
+    <script defer src="js/main.js"></script>
+  </body>
+</html>
